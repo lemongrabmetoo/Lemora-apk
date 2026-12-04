@@ -1,0 +1,12 @@
+{
+  "appId": "com.lemora.app",
+  "appName": "Lemora",
+  "webDir": "www",
+  "server": {
+    "url": "https://lemora-chat-app.base44.app",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0A192F"
+  }
+}
