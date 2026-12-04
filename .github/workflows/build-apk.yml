@@ -32,11 +32,48 @@ jobs:
 
       - name: Apply Custom Icon
         run: |
-          if [ -f "YOUR_EXACT_IMAGE_NAME.png" ]; then
+          if [ -f "imresizer-resize-Screenshot_20260721-170553_2.png" ]; then
             mkdir -p resources
-            cp "YOUR_EXACT_IMAGE_NAME.png" resources/icon.png
+            cp "imresizer-resize-Screenshot_20260721-170553_2.png" resources/icon.png
             npx @capacitor/assets generate --android --iconBackgroundColor '#0A192F' --splashBackgroundColor '#0A192F' || true
           fi
+
+      - name: Remove Base44 Badge in Android WebView
+        run: |
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          cat << 'EOF' > "$MAIN_ACT"
+          package com.lemora.app;
+
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  this.bridge.getWebView().setWebViewClient(new BridgeWebViewClient(this.bridge) {
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          super.onPageFinished(view, url);
+                          String js = "javascript:(function() {" +
+                                      "  function hideBadge() {" +
+                                      "    document.querySelectorAll('a, div, button, span').forEach(function(el) {" +
+                                      "      if (el.innerText && el.innerText.includes('Edit with Base') && el.offsetHeight < 100) {" +
+                                      "        el.style.display = 'none';" +
+                                      "      }" +
+                                      "    });" +
+                                      "  }" +
+                                      "  hideBadge();" +
+                                      "  setInterval(hideBadge, 500);" +
+                                      "})()";
+                          view.evaluateJavascript(js, null);
+                      }
+                  });
+              }
+          }
+          EOF
 
       - name: Build Debug APK
         run: |
